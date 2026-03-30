@@ -1,0 +1,212 @@
+@{
+    ViewData["Title"] = "My Booking History";
+}
+
+<style>
+    .history-container {
+        max-width: 1000px;
+        margin: 60px auto;
+        padding: 0 20px;
+    }
+
+    .history-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        padding: 40px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+
+    .history-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .history-header h2 {
+        font-weight: 900;
+        margin: 0;
+        color: var(--text-main);
+    }
+
+    .booking-list {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .booking-item {
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 24px;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 20px;
+        transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .booking-item:hover {
+        border-color: var(--primary-color);
+    }
+
+    .booking-main h3 {
+        margin: 0 0 10px 0;
+        font-weight: 800;
+        font-size: 1.25rem;
+    }
+
+    .booking-meta {
+        display: flex;
+        gap: 20px;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        flex-wrap: wrap;
+    }
+
+    .booking-meta span {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 6px 14px;
+        border-radius: 50px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .status-confirmed {
+        background: rgba(16, 185, 129, 0.1);
+        color: #10b981;
+    }
+
+    .status-cancelled {
+        background: rgba(239, 68, 68, 0.1);
+        color: #ef4444;
+    }
+
+    .cancel-btn {
+        padding: 10px 20px;
+        background: transparent;
+        color: #ef4444;
+        border: 1px solid #ef4444;
+        border-radius: 8px;
+        font-weight: 700;
+        cursor: pointer;
+        font-size: 0.9rem;
+        transition: background 0.2s, color 0.2s;
+        height: min-content;
+        align-self: center;
+    }
+
+    .cancel-btn:hover {
+        background: #ef4444;
+        color: #fff;
+    }
+
+    .no-bookings {
+        text-align: center;
+        padding: 60px 0;
+        color: var(--text-muted);
+    }
+
+    [data-theme="dark"] .booking-item {
+        background: rgba(255, 255, 255, 0.02);
+    }
+</style>
+
+<div class="history-container">
+    <div class="history-card theme-transition">
+        <div class="history-header">
+            <h2>My Reservations</h2>
+            <span id="bookingCount" class="text-muted fw-medium">0 bookings</span>
+        </div>
+
+        <div id="bookingList" class="booking-list">
+            <!-- Bookings will be rendered here -->
+            <div class="no-bookings">
+                <p>You haven't made any reservations yet.</p>
+                <a href="/Hotel/Search" class="btn btn-primary mt-3">Find Hotels</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function renderBookings() {
+        const userEmail = localStorage.getItem('userEmail');
+        const bookingList = document.getElementById('bookingList');
+        const bookingCount = document.getElementById('bookingCount');
+        
+        if (!userEmail) return;
+
+        try {
+            // Using REAL API Service (filtered by email)
+            const userBookings = await apiService.getBookings(userEmail);
+            
+            bookingCount.innerText = `${userBookings.length} booking${userBookings.length === 1 ? '' : 's'}`;
+
+            if (userBookings.length === 0) {
+                bookingList.innerHTML = `
+                    <div class="no_bookings">
+                        <p>You haven't made any reservations yet.</p>
+                        <a href="/Hotel/Search" class="btn btn-dark mt-3 px-4" style="border-radius: 8px; font-weight: 700;">Start Exploring</a>
+                    </div>
+                `;
+                return;
+            }
+
+            bookingList.innerHTML = userBookings.map(b => {
+                const checkInDate = new Date(b.checkIn).toLocaleDateString();
+                const checkOutDate = new Date(b.checkOut).toLocaleDateString();
+
+                return `
+                    <div class="booking-item theme-transition">
+                        <div class="booking-main">
+                            <h3 class="mb-1">${b.hotelName}</h3>
+                            <div class="text-primary fw-bold mb-2Small">${b.roomType}</div>
+                            <div class="booking-meta">
+                                <span>🆔 ID: <strong>${b.reservationId}</strong></span>
+                                <span>📅 ${checkInDate} - ${checkOutDate}</span>
+                                <span>💰 ₹${b.totalAmount}</span>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-column align-items-end gap-3">
+                            <span class="status-badge ${b.status === 'Cancelled' ? 'status-cancelled' : 'status-confirmed'}">
+                                ${b.status}
+                            </span>
+                            ${b.status !== 'Cancelled' ? `
+                                <button onclick="cancelBooking(${b.id})" class="cancel-btn">Cancel</button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        } catch (error) {
+            console.error("Failed to load bookings:", error);
+            bookingList.innerHTML = `<p class="text-danger text-center">Error loading bookings. Please try again.</p>`;
+        }
+    }
+
+    async function cancelBooking(id) {
+        if (!confirm("Are you sure you want to cancel this reservation?")) return;
+
+        try {
+            // Using real Backend API
+            await apiService.cancelBooking(id);
+            renderBookings(); // Refresh list
+        } catch (error) {
+            console.error("Cancellation failed:", error);
+            alert("Failed to cancel booking. Please try again.");
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', renderBookings);
+</script>

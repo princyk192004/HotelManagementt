@@ -1,0 +1,109 @@
+@{
+    ViewData["Title"] = "Welcome";
+}
+
+<style>
+    .welcome-section {
+        min-height: calc(100vh - 80px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 20px;
+        position: relative;
+        overflow: hidden;
+        /* Using a real high-res luxury hotel interior image */
+        background-image: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&q=80&w=1600');
+        background-size: cover;
+        background-position: center;
+    }
+
+    .glass-panel {
+        background: rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        padding: 100px 40px;
+        border-radius: 40px;
+        box-shadow: 0 50px 100px -20px rgba(0, 0, 0, 0.6);
+        max-width: 800px;
+        width: 100%;
+        animation: fadeInScale 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        opacity: 0;
+        transform: scale(0.95);
+        text-align: center;
+    }
+
+    [data-theme="dark"] .glass-panel {
+        background: rgba(0, 0, 0, 0.4);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    @@keyframes fadeInScale {
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    .welcome-title {
+        font-size: 4.5rem;
+        font-weight: 900;
+        margin-bottom: 24px;
+        color: #ffffff;
+        letter-spacing: -0.04em;
+        line-height: 1;
+        text-transform: uppercase;
+    }
+
+    .welcome-subtitle {
+        font-size: 1.25rem;
+        color: rgba(255, 255, 255, 0.85);
+        margin-bottom: 50px;
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+        line-height: 1.6;
+        font-weight: 300;
+        letter-spacing: 0.02em;
+    }
+
+    .cta-button {
+        display: inline-flex;
+        align-items: center;
+        padding: 20px 60px;
+        background: #ffffff;
+        color: #000000;
+        font-size: 1.1rem;
+        font-weight: 800;
+        border-radius: 4px; /* More professional, less rounded */
+        text-decoration: none;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+    }
+
+    .cta-button:hover {
+        transform: translateY(-4px);
+        background: #f9fafb;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+
+    @@media (max-width: 768px) {
+        .welcome-title { font-size: 3rem; }
+        .welcome-subtitle { font-size: 1.1rem; }
+        .glass-panel { padding: 60px 24px; }
+    }
+</style>
+
+<div class="welcome-section">
+    <div class="glass-panel theme-transition">
+        <h1 class="welcome-title">Refined Stays</h1>
+        <p class="welcome-subtitle">
+            Curated excellence for the modern traveler. Experience the pinnacle of luxury in South India.
+        </p>
+        
+        <a asp-action="Search" asp-controller="Hotel" class="cta-button">
+            Begin Journey
+        </a>
+    </div>
+</div>

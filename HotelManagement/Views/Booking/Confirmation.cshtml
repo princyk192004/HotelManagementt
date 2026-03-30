@@ -1,0 +1,117 @@
+@{
+    ViewData["Title"] = "Booking Confirmed";
+}
+
+<style>
+    .confirmation-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: calc(100vh - 160px);
+        padding: 20px;
+    }
+
+    .confirmation-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 60px 40px;
+        max-width: 500px;
+        width: 100%;
+        text-align: center;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    .success-icon {
+        font-size: 5rem;
+        margin-bottom: 24px;
+        display: block;
+    }
+
+    .confirmation-card h1 {
+        font-size: 2.25rem;
+        font-weight: 800;
+        margin-bottom: 16px;
+        color: var(--text-main);
+    }
+
+    .confirmation-card p {
+        font-size: 1.1rem;
+        color: var(--text-muted);
+        margin-bottom: 32px;
+        line-height: 1.6;
+    }
+
+    .reservation-details {
+        background: rgba(0,0,0,0.02);
+        border-radius: 8px;
+        padding: 24px;
+        margin-bottom: 32px;
+        text-align: left;
+    }
+
+    [data-theme="dark"] .reservation-details {
+        background: rgba(255,255,255,0.03);
+    }
+
+    .detail-item {
+        margin-bottom: 8px;
+        font-weight: 600;
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .go-home-btn {
+        display: inline-block;
+        padding: 14px 40px;
+        background: var(--primary-color);
+        color: var(--btn-text);
+        text-decoration: none;
+        border-radius: 6px;
+        font-weight: 800;
+        transition: transform 0.2s;
+    }
+
+    .go-home-btn:hover {
+        transform: translateY(-2px);
+    }
+</style>
+
+<div class="confirmation-container">
+    <div class="confirmation-card theme-transition">
+        <span class="success-icon">✅</span>
+        <h1>Booking Successful!</h1>
+        <p>Your luxury stay at LuxeHotels has been reserved. A confirmation email has been sent to your registered address.</p>
+        
+        <div class="reservation-details">
+            <div class="detail-item">
+                <span>Reservation ID</span>
+                <span id="displayResId" style="color: var(--primary-color);">#LXH-0000</span>
+            </div>
+            <div class="detail-item">
+                <span>Status</span>
+                <span style="color: #10b981;">Confirmed</span>
+            </div>
+        </div>
+
+        <a href="/Hotel/Index" class="go-home-btn">Return to Home</a>
+    </div>
+</div>
+
+<script>
+    // Guard: Redirect if not logged in
+    const userEmailGuard = localStorage.getItem('userEmail');
+    if (!userEmailGuard) {
+        const currentUrl = encodeURIComponent(window.location.pathname + window.location.search);
+        window.location.href = `/Booking/Login?returnUrl=${currentUrl}`;
+    }
+
+    // Display real Reservation ID from URL
+    document.addEventListener('DOMContentLoaded', () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const resid = urlParams.get('resid');
+        if (resid) {
+            document.getElementById('displayResId').innerText = decodeURIComponent(resid);
+        }
+    });
+</script>

@@ -1,0 +1,288 @@
+@{
+    ViewData["Title"] = "Search Hotels";
+}
+
+<style>
+    .search-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 60px 20px;
+        min-height: calc(100vh - 200px);
+    }
+
+    .search-box {
+        background: var(--card-bg);
+        padding: 40px;
+        border-radius: 16px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        border: 1px solid var(--border-color);
+        text-align: center;
+        width: 100%;
+        max-width: 700px;
+        margin-bottom: 60px;
+        transition: all 0.3s ease;
+    }
+
+    .search-box h2 {
+        margin-top: 0;
+        font-size: 2.25rem;
+        color: var(--text-main);
+        margin-bottom: 24px;
+        font-weight: 800;
+        letter-spacing: -0.025em;
+    }
+
+    .input-group {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+    }
+
+    .input-group input {
+        flex: 1;
+        padding: 14px 20px;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: all 0.2s ease;
+        background-color: var(--bg-color);
+        color: var(--text-main);
+    }
+
+    .input-group input:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .input-group button {
+        padding: 14px 28px;
+        background: var(--primary-color);
+        color: var(--btn-text);
+        border: none;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .input-group button:hover {
+        background: var(--primary-hover);
+        transform: translateY(-1px);
+    }
+
+    #results-area {
+        width: 100%;
+        max-width: 1200px;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 32px;
+    }
+
+    .state-message {
+        text-align: center;
+        font-size: 1.1rem;
+        color: var(--text-muted);
+        width: 100%;
+        padding: 40px 0;
+        grid-column: 1 / -1;
+    }
+
+    .hotel-card {
+        background: var(--card-bg);
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid var(--border-color);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        flex-direction: column;
+    }
+
+    .hotel-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        border-color: var(--primary-color);
+    }
+
+    .hotel-img {
+        height: 220px;
+        width: 100%;
+        object-fit: cover;
+        background-color: #f3f4f6;
+    }
+
+    .hotel-info {
+        padding: 24px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .hotel-name {
+        margin: 0 0 8px 0;
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: var(--text-main);
+    }
+
+    .hotel-location {
+        color: var(--text-muted);
+        margin: 0 0 20px 0;
+        font-size: 0.95rem;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .hotel-rating {
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-bottom: 12px;
+        color: var(--text-main);
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .view-rooms-btn {
+        margin-top: auto;
+        padding: 12px;
+        background-color: transparent;
+        color: var(--text-main);
+        border: 1px solid var(--text-main);
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        text-decoration: none;
+        text-align: center;
+        transition: all 0.2s ease;
+    }
+
+    .hotel-card:hover .view-rooms-btn {
+        background-color: var(--primary-color);
+        color: var(--btn-text);
+        border-color: var(--primary-color);
+    }
+
+    @@media (max-width: 640px) {
+        .input-group { flex-direction: column; }
+        .search-box h2 { font-size: 1.75rem; }
+    }
+</style>
+
+<div class="search-container">
+    <div class="search-box theme-transition">
+        <h2>Find Your Next Stay</h2>
+        <div class="input-group">
+            <input type="text" id="locationInput" placeholder="Location (e.g. Madurai, Dindigul)" aria-label="Location">
+            <button id="searchBtn" onclick="searchHotels()">Search</button>
+        </div>
+    </div>
+
+    <div id="results-area">
+        <div id="initialState" class="state-message">
+            Enter a location to discover premium hotels.
+        </div>
+
+        <div id="loadingState" class="state-message" style="display: none;">
+            Searching...
+        </div>
+
+        <div id="emptyState" class="state-message" style="display: none;">
+            No hotels found. Try searching for Madurai, Dindigul, or Kodaikanal.
+        </div>
+
+        <div id="errorState" class="state-message" style="display: none; color: #ef4444;">
+            Something went wrong. Please try again.
+        </div>
+
+        <div id="hotelsList" style="display: contents;"></div>
+    </div>
+</div>
+
+<script>
+    const locationInput = document.getElementById('locationInput');
+    const hotelsList = document.getElementById('hotelsList');
+    const initialState = document.getElementById('initialState');
+    const loadingState = document.getElementById('loadingState');
+    const emptyState = document.getElementById('emptyState');
+    const errorState = document.getElementById('errorState');
+    const searchBtn = document.getElementById('searchBtn');
+
+    async function searchHotels() {
+        const locationQuery = locationInput.value.trim();
+        
+        if (!locationQuery) {
+            locationInput.focus();
+            return;
+        }
+
+        hotelsList.innerHTML = '';
+        hideState(initialState);
+        hideState(emptyState);
+        hideState(errorState);
+        showState(loadingState);
+        
+        searchBtn.disabled = true;
+
+        try {
+            // Using real Backend API
+            const hotels = await apiService.getHotels(locationQuery);
+
+            hideState(loadingState);
+
+            if (!hotels || hotels.length === 0) {
+                showState(emptyState);
+            } else {
+                renderHotels(hotels);
+            }
+
+        } catch (error) {
+            console.error("Hotel search failed:", error);
+            hideState(loadingState);
+            showState(errorState);
+        } finally {
+            searchBtn.disabled = false;
+        }
+    }
+
+    function renderHotels(hotels) {
+        const fragment = document.createDocumentFragment();
+
+        // Fallback images for hackathon demo if API doesn't provide them
+        const defaultImages = [
+            "https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&q=80&w=800",
+            "https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&q=80&w=800",
+            "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&q=80&w=800"
+        ];
+
+        hotels.forEach((hotel, index) => {
+            const card = document.createElement('div');
+            card.className = 'hotel-card';
+            
+            const hotelImg = hotel.image || defaultImages[index % defaultImages.length];
+            const rating = hotel.rating || (4.5 + Math.random() * 0.5).toFixed(1);
+
+            card.innerHTML = `
+                <img src="${hotelImg}" alt="${hotel.name}" class="hotel-img">
+                <div class="hotel-info">
+                    <div class="hotel-rating">★ ${rating}</div>
+                    <h3 class="hotel-name">${hotel.name}</h3>
+                    <p class="hotel-location">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                        ${hotel.location}
+                    </p>
+                    <a href="/Booking/Rooms?hotelId=${hotel.id}" class="view-rooms-btn">Check Availability</a>
+                </div>
+            `;
+            fragment.appendChild(card);
+        });
+
+        hotelsList.appendChild(fragment);
+    }
+
+    function showState(element) { element.style.display = 'block'; }
+    function hideState(element) { element.style.display = 'none'; }
+</script>

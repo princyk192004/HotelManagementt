@@ -1,0 +1,25 @@
+@{
+    Layout = null; // No layout needed, it's just a bridge page
+}
+
+<html>
+<head>
+    <title>Syncing Session...</title>
+</head>
+<body>
+    <script>
+        // Store the Google auth result in localStorage
+        const userName = "@ViewBag.UserName";
+        const userEmail = "@ViewBag.UserEmail";
+        const returnUrl = "@ViewBag.ReturnUrl";
+
+        if (userName && userEmail) {
+            localStorage.setItem('userDisplayName', userName);
+            localStorage.setItem('userEmail', userEmail);
+            window.location.href = returnUrl || '/Hotel/Search';
+        } else {
+            window.location.href = '/Booking/Login';
+        }
+    </script>
+</body>
+</html>

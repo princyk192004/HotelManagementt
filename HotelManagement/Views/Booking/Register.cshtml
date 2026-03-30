@@ -1,0 +1,94 @@
+@model HotelManagement.Models.ViewModels.RegisterViewModel
+
+@{
+    ViewData["Title"] = "Register";
+}
+
+<div class="auth-bg"></div>
+
+<div class="container">
+    <div class="row min-vh-100 justify-content-center align-items-center">
+        <div class="col-md-6 col-lg-5">
+            <!-- Increased opacity and contrast for better text visibility -->
+            <div class="card glass-card shadow-lg border-0 theme-transition my-5" style="background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(25px); border: 1px solid rgba(255, 255, 255, 0.2) !important;">
+                <div class="card-body p-5">
+                    <div class="text-center mb-4">
+                        <i class="bi bi-person-plus fs-1 text-primary"></i>
+                        <h2 class="fw-bold mt-2" style="color: #ffffff; text-shadow: 0 2px 4px rgba(0,0,0,0.3);">Create an Account</h2>
+                        <p class="text-light opacity-75">Join us to start booking luxury stays</p>
+                    </div>
+                    
+                    <form onsubmit="handleRegister(event)">
+                        <div class="form-floating mb-3">
+                            <input asp-for="FullName" class="form-control text-white border-white border-opacity-25" style="background: rgba(255, 255, 255, 0.1);" autocomplete="name" aria-required="true" placeholder="John Doe" required />
+                            <label asp-for="FullName" class="text-white opacity-75">Full Name</label>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input asp-for="Email" class="form-control text-white border-white border-opacity-25" style="background: rgba(255, 255, 255, 0.1);" autocomplete="username" aria-required="true" placeholder="name@example.com" required />
+                            <label asp-for="Email" class="text-white opacity-75">Email Address</label>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input asp-for="Password" class="form-control text-white border-white border-opacity-25" style="background: rgba(255, 255, 255, 0.1);" autocomplete="new-password" aria-required="true" placeholder="password" required />
+                            <label asp-for="Password" class="text-white opacity-75">Password</label>
+                        </div>
+
+                        <div class="form-floating mb-4">
+                            <input asp-for="ConfirmPassword" class="form-control text-white border-white border-opacity-25" style="background: rgba(255, 255, 255, 0.1);" autocomplete="new-password" aria-required="true" placeholder="password" required />
+                            <label asp-for="ConfirmPassword" class="text-white opacity-75">Confirm Password</label>
+                        </div>
+
+                        <button id="registerSubmit" type="submit" class="w-100 btn btn-lg fw-bold shadow-lg" style="background: #ffffff; color: #000000; border-radius: 12px; padding: 14px;">Register Now</button>
+                        
+                        <div id="errorMessage" class="text-danger mt-3 text-center fw-bold" style="display: none; background: rgba(0,0,0,0.5); padding: 5px; border-radius: 5px;"></div>
+
+                        <div class="text-center mt-4 pt-3 border-top border-white border-opacity-25">
+                            <p class="text-white opacity-75 mb-0">Already have an account? <a asp-action="Login" class="text-white fw-bold text-decoration-none" style="text-decoration: underline !important;">Log in here</a></p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function handleRegister(e) {
+        e.preventDefault();
+        const fullName = document.querySelector('[name="FullName"]').value;
+        const email = document.querySelector('[name="Email"]').value;
+        const password = document.querySelector('[name="Password"]').value;
+        const confirmPassword = document.querySelector('[name="ConfirmPassword"]').value;
+        const registerBtn = document.getElementById('registerSubmit');
+        const errorMessage = document.getElementById('errorMessage');
+
+        if (password !== confirmPassword) {
+            errorMessage.style.display = 'block';
+            errorMessage.innerText = "Passwords do not match.";
+            return;
+        }
+
+        errorMessage.style.display = 'none';
+        registerBtn.disabled = true;
+        registerBtn.innerText = "Creating account...";
+
+        try {
+            // Using REAL API Service
+            const result = await apiService.register({ fullName, email, password });
+            console.log("Registration successful:", result);
+
+            localStorage.setItem('userDisplayName', result.user.fullName || fullName);
+            localStorage.setItem('userEmail', result.user.email);
+            localStorage.setItem('userId', result.user.id);
+            window.location.href = '/Hotel/Search';
+        } catch (error) {
+            console.error("Registration failed:", error);
+            errorMessage.style.display = 'block';
+            errorMessage.innerText = error.message || "Registration failed. Try again.";
+        } finally {
+            registerBtn.disabled = false;
+            registerBtn.innerText = "Register Now";
+        }
+    }
+</script>

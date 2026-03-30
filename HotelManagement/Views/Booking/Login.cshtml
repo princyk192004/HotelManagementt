@@ -1,0 +1,115 @@
+@model HotelManagement.Models.ViewModels.LoginViewModel
+
+@{
+    ViewData["Title"] = "Log in";
+}
+
+<!-- The auth-bg class applies the hero background and darkens it -->
+<div class="auth-bg"></div>
+
+<div class="container">
+    <div class="row min-vh-100 justify-content-center align-items-center">
+        <div class="col-md-6 col-lg-4">
+            <!-- Increased opacity and contrast for better text visibility -->
+            <div class="card glass-card shadow-lg border-0 theme-transition" style="background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(25px); border: 1px solid rgba(255, 255, 255, 0.2) !important;">
+                <div class="card-body p-5">
+                    <div class="text-center mb-4">
+                        <i class="bi bi-buildings fs-1 text-primary"></i>
+                        <h2 class="fw-bold mt-2" style="color: #ffffff; text-shadow: 0 2px 4px rgba(0,0,0,0.3);">Welcome Back</h2>
+                        <p class="text-light opacity-75">Log in to manage your bookings</p>
+                    </div>
+                    
+                    <form id="loginForm" onsubmit="handleLogin(event)">
+                        <div class="form-floating mb-3">
+                            <input asp-for="Email" class="form-control text-white border-white border-opacity-25" style="background: rgba(255, 255, 255, 0.1);" placeholder="name@example.com" required />
+                            <label asp-for="Email" class="text-white opacity-75">Email Address</label>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input asp-for="Password" class="form-control text-white border-white border-opacity-25" style="background: rgba(255, 255, 255, 0.1);" placeholder="Password" required />
+                            <label asp-for="Password" class="text-white opacity-75">Password</label>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input" asp-for="RememberMe" />
+                                <label asp-for="RememberMe" class="form-check-label text-white opacity-75">Remember Me</label>
+                            </div>
+                        </div>
+
+                        <button id="login-submit" type="submit" class="w-100 btn btn-lg fw-bold shadow-lg mb-3" style="background: #ffffff; color: #000000; border-radius: 12px; padding: 14px;">Log in</button>
+                        
+                        <div class="d-flex align-items-center mb-3">
+                            <hr class="flex-grow-1 border-white opacity-25">
+                            <span class="mx-3 text-white opacity-50 small fw-bold">OR</span>
+                            <hr class="flex-grow-1 border-white opacity-25">
+                        </div>
+
+                        <!-- Real Google Login -->
+                        <a href="/Booking/GoogleLogin" class="w-100 btn btn-lg fw-bold shadow-lg mb-2 d-flex align-items-center justify-content-center gap-3" style="background: #fff; color: #000; border-radius: 12px; padding: 12px; font-size: 1rem; border: none; text-decoration: none;">
+                            <img src="https://www.gstatic.com/images/branding/product/1x/gsa_512dp.png" width="20" alt="Google">
+                            Sign in with Google
+                        </a>
+
+                        <!-- Hackathon Demo Mock Login -->
+                        <button type="button" onclick="handleDemoGoogle()" class="w-100 btn btn-sm text-white opacity-50 border-0 bg-transparent mt-2 small" style="font-size: 0.75rem;">
+                            (Demo: Simulate Google Success)
+                        </button>
+                        
+                        <div id="errorMessage" class="text-danger mt-3 text-center fw-bold" style="display: none; background: rgba(0,0,0,0.5); padding: 5px; border-radius: 5px;"></div>
+
+                        <div class="text-center mt-4 pt-3 border-top border-white border-opacity-25">
+                            <p class="text-white opacity-75 mb-0">Don't have an account? <a asp-action="Register" class="text-white fw-bold text-decoration-none" style="text-decoration: underline !important;">Sign up</a></p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function handleDemoGoogle() {
+        // DEMO FALLBACK FOR HACKATHON
+        localStorage.setItem('userDisplayName', 'Demo Google User');
+        localStorage.setItem('userEmail', 'demo@google.com');
+        window.location.href = '/Hotel/Search';
+    }
+
+    async function handleLogin(e) {
+        e.preventDefault();
+        const email = document.querySelector('[name="Email"]').value;
+        const password = document.querySelector('[name="Password"]').value;
+        const loginBtn = document.getElementById('login-submit');
+        const errorMessage = document.getElementById('errorMessage');
+
+        errorMessage.style.display = 'none';
+        loginBtn.disabled = true;
+        loginBtn.innerText = "Logging in...";
+
+        try {
+            // Using REAL API Service
+            const result = await apiService.login(email, password);
+            console.log("Login successful:", result);
+            
+            // Extract display name (FullName or fallback to email part)
+            const userDisplayName = result.user.fullName || result.user.email.split('@@')[0];
+            
+            localStorage.setItem('userDisplayName', userDisplayName);
+            localStorage.setItem('userEmail', result.user.email);
+            localStorage.setItem('userId', result.user.id);
+            
+            // Redirect to returnUrl or Search
+            const urlParams = new URLSearchParams(window.location.search);
+            const returnUrl = urlParams.get('returnUrl');
+            window.location.href = returnUrl ? decodeURIComponent(returnUrl) : '/Hotel/Search';
+        } catch (error) {
+            console.error("Login failed:", error);
+            errorMessage.style.display = 'block';
+            errorMessage.innerText = error.message || "Invalid credentials. Try again.";
+        } finally {
+            loginBtn.disabled = false;
+            loginBtn.innerText = "Log in";
+        }
+    }
+</script>
